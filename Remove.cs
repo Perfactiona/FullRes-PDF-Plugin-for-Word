@@ -9,8 +9,10 @@ using System.Threading;
 using System.Windows.Forms;
 
 [assembly: AssemblyTitle("FullRes PDF Plugin for Word - Uninstall")]
-[assembly: AssemblyFileVersion("1.1.0.0")]
-[assembly: AssemblyVersion("1.1.0.0")]
+[assembly: AssemblyProduct("FullRes PDF Plugin for Word")]
+[assembly: AssemblyInformationalVersion("1.1.1")]
+[assembly: AssemblyFileVersion("1.1.1.0")]
+[assembly: AssemblyVersion("1.1.1.0")]
 [assembly: ComVisible(false)]
 
 namespace FullResMaintenance {

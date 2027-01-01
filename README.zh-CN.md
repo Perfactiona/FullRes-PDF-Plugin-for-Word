@@ -1,6 +1,6 @@
 # FullRes PDF Plugin for Word · 原图 PDF 插件
 
-[English](README.md) · **简体中文**
+[English](README.md) · **简体中文** · [MIT 许可证](LICENSE) · [Code signing policy](CODE_SIGNING.md) · [隐私政策](CODE_SIGNING.md#privacy-policy)
 
 直接从 Word 导出 PDF，尽可能保留文档内嵌图片的原始分辨率。分页、正文、公式和矢量图由 Word 排版和导出。整个过程在本机完成。
 
@@ -51,3 +51,7 @@ Windows 版在 Word 功能区增加选项卡。Mac 版通过 **Word → 服务**
 Windows 原始安装包保持不变。[GitHub 工作流](https://github.com/Perfactiona/FullRes-PDF-Plugin-for-Word/actions/runs/53188482927)已对安装包校验结果签名。Mac 版提供对应的构建证明。可用 [GitHub CLI 验证命令](README.md#verify-a-download) 检查下载的文件。验证文件来源和完整性不会改变 Windows 的发布者信任状态或 Apple 的公证状态。
 
 [从源码构建并验证安装包](BUILD.md)
+
+## 许可证
+
+项目自有代码采用 [MIT 许可证](LICENSE)。随安装包分发的第三方组件保留各自的许可证。[代码签名政策](CODE_SIGNING.md)列出了签名审批人及各平台的签名状态。

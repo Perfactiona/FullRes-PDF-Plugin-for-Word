@@ -1,6 +1,6 @@
 # FullRes PDF Plugin for Word
 
-**English** · [简体中文](README.zh-CN.md)
+**English** · [简体中文](README.zh-CN.md) · [MIT License](LICENSE) · [Code signing policy](CODE_SIGNING.md) · [Privacy policy](CODE_SIGNING.md#privacy-policy)
 
 Export a PDF from Microsoft Word while keeping the original resolution of matching embedded images. Word lays out the pages, so text, equations and vector drawings use Word’s own PDF rendering. Processing runs locally on your computer.
 
@@ -58,3 +58,7 @@ gh attestation verify FullResPDF-Plugin-for-Word-macOS-arm64.zip --repo Perfacti
 For Intel Macs, use the filename ending in `x86_64.zip`. These checks verify the release files independently of Windows publisher trust and Apple notarization.
 
 [Build from source and run the release checks](BUILD.md)
+
+## License
+
+The project’s own code is available under the [MIT License](LICENSE). Bundled third-party components retain their respective licenses. The [code signing policy](CODE_SIGNING.md) lists the release approver and the current status of each platform.

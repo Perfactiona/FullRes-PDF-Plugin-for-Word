@@ -1,0 +1,53 @@
+name: Build and verify the Windows MSI
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    name: Windows x64 installer
+    runs-on: windows-2022
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+      - name: Locate Visual Studio and check the compile-time Office reference
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer\vswhere.exe'
+          $vs = & $vswhere -latest -products '*' -requires Microsoft.Component.MSBuild -property installationPath
+          if (-not $vs) { throw 'Visual Studio not found' }
+          $ext = Join-Path $vs 'Common7\IDE\PublicAssemblies\extensibility.dll'
+          if (-not (Test-Path -LiteralPath $ext)) { throw 'Visual Studio Extensibility reference missing' }
+          $package = Join-Path $env:RUNNER_TEMP 'office-reference.zip'
+          $dest = Join-Path $env:RUNNER_TEMP 'office-reference'
+          Invoke-WebRequest -Uri 'https://api.nuget.org/v3-flatcontainer/microsoftofficecore/15.0.0/microsoftofficecore.15.0.0.nupkg' -OutFile $package
+          if ((Get-FileHash -LiteralPath $package).Hash -ne 'a57440c73ceddd32aafef6f25979f35c7abf82d23fc9d74c6db033224f598478') { throw 'Unexpected reference package' }
+          Expand-Archive -LiteralPath $package -DestinationPath $dest
+          $office = Join-Path $dest 'lib\net35\Office.dll'
+          if ((Get-FileHash -LiteralPath $office).Hash -ne 'dc1c9337435fa37201dbb8c012e0397e0a1bae7273305ca397feed566ba0f9e9') { throw 'Unexpected Office reference' }
+          $sig = Get-AuthenticodeSignature -LiteralPath $office
+          if ($sig.Status -ne 'Valid' -or $sig.SignerCertificate.Subject -notmatch 'CN=Microsoft Corporation,') { throw 'Unverified Office reference' }
+          "VSROOT=$vs" >> $env:GITHUB_ENV
+          "MSO_PIA=$office" >> $env:GITHUB_ENV
+      - name: Build from source and test the bundled worker
+        shell: pwsh
+        run: |
+          python build.py
+          if ($LASTEXITCODE -ne 0) { throw 'Build failed' }
+          & .\runtime\python.exe -I -B -X utf8 tests\test_engine.py
+          if ($LASTEXITCODE -ne 0) { throw 'Worker tests failed' }
+          python tests\check_windows_package.py
+          if ($LASTEXITCODE -ne 0) { throw 'Package checks failed' }
+      - name: Archive the unsigned installer for review
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: FullRes-Windows-x64
+          path: FullResPDF-Plugin-for-Word-x64.msi
+          if-no-files-found: error
+          retention-days: 5

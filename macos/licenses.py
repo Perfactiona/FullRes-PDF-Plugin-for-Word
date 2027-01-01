@@ -6,6 +6,8 @@ import sysconfig
 
 out = Path(sys.argv[1]) / "Licenses"
 out.mkdir()
+project_license = Path(__file__).resolve().parents[1] / "LICENSE"
+(out / "FullRes-PDF-MIT.txt").write_bytes(project_license.read_bytes())
 for package in ("pillow", "pypdf", "pyinstaller"):
     dist = distribution(package)
     matches = [f for f in dist.files if f.name.lower() in ("license", "license.txt", "copying", "copying.txt")]

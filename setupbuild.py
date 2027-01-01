@@ -2,7 +2,7 @@ from pathlib import Path
 from xml.sax.saxutils import escape
 from uuid import UUID, uuid5
 import sys
-version=sys.argv[1] if len(sys.argv)>1 else '1.1.0'
+version=sys.argv[1] if len(sys.argv)>1 else '1.1.1'
 cls='{3720B617-AC91-48AC-AAD4-97DF120D03CE}'
 upgrade='FD535732-381C-4F88-9C6D-664F83827CB1'
 prog='WordFullRes.Connect'
@@ -75,6 +75,7 @@ script=f'''<?xml version="1.0" encoding="UTF-8"?>
           <File Id="Removal" Source="FullResUninstall.exe"/>
           <File Id="Processor" Source="engine.py"/>
           <File Id="Readme" Source="Readme.txt"/>
+          <File Id="License" Source="LICENSE" Name="FullRes-PDF-MIT.txt"/>
           <RemoveFolder Id="RemoveApp" On="uninstall"/>
           {''.join(registry)}
         </Component>

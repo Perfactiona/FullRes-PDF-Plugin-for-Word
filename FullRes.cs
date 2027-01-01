@@ -18,7 +18,9 @@ using Microsoft.Office.Core;
 [assembly: AssemblyTitle("FullRes PDF Plugin for Word")]
 [assembly: AssemblyDescription("Export a Word document with verified full-resolution figures")]
 [assembly: AssemblyVersion("1.0.0.0")]
-[assembly: AssemblyFileVersion("1.1.0.0")]
+[assembly: AssemblyProduct("FullRes PDF Plugin for Word")]
+[assembly: AssemblyInformationalVersion("1.1.1")]
+[assembly: AssemblyFileVersion("1.1.1.0")]
 [assembly: ComVisible(false)]
 namespace FullResWord {
     [ComVisible(true),Guid("e18878e6-3592-46f1-8e31-318a18920866"),InterfaceType(ComInterfaceType.InterfaceIsIDispatch)]
@@ -206,7 +208,7 @@ namespace FullResWord {
                 T("To uninstall, click Uninstall add-in and confirm. Save your work and exit Word. You can cancel before removal starts.",
                   "卸载插件并确认后，请保存工作并退出 Word。卸载前随时可以取消。")+"\n\n"+
                 T("All processing is local. Your document stays unchanged.",
-                  "全程在本机处理，不改动原文档。")+"\nFullRes PDF Plugin for Word   v1.1.0",
+                  "全程在本机处理，不改动原文档。")+"\nFullRes PDF Plugin for Word   v1.1.1",
                 T("FullRes PDF  ·  User guide","原图 PDF  ·  使用说明"),MessageBoxButtons.OK,MessageBoxIcon.Information);
         }
         static string Fresh(string name){

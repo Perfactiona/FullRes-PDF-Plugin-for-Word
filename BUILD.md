@@ -16,6 +16,12 @@ Extract to a clean local directory. Use a development machine with Windows, Visu
 * setupbuild.py writes the MSI definition. It registers WordFullRes.Connect for the current Windows user. No template, macro or Trust Center setting is modified. Remove.cs shows a separate confirmation window and waits for Word to exit before invoking Windows Installer for this build’s fixed product code. Clicking Cancel or closing that window stops the request. It cannot remove a different release.
 * The runtime packages and their hashes are listed in packages.json. Licences are included in the installed package. The WiX toolset is used at build time only.
 
+## Verifiable Windows builds
+
+Run [Build and verify the Windows MSI](.github/workflows/windows.yml) from the GitHub Actions tab on the source revision being reviewed. The job verifies a pinned compile-time Office reference, builds the MSI and runs the bundled worker tests and package checks. The Office and Visual Studio reference DLLs are excluded from the installer. The workflow produces an unsigned review artifact. It cannot issue a signature or publish a release.
+
+The next Windows build uses version 1.1.1 so its installer is distinct from the published 1.1.0 build. The plugin and uninstaller carry the same product name and version. The Word add-in keeps its existing COM assembly identity. The Windows and macOS packaging scripts include the project's [MIT License](LICENSE) alongside the notices for bundled components.
+
 ## Tests
 
 After building, run the checks with the embedded runtime from the repository root in PowerShell.
