@@ -45,6 +45,7 @@ jobs:
       - name: Build and test the app, packaged worker and Quartz PDF path
         run: |
           source .venv/bin/activate
+          node tests/test_word.js
           bash macos/build.sh
       - name: Attest the package built by this workflow
         if: github.repository == 'Perfactiona/FullRes-PDF-Plugin-for-Word'

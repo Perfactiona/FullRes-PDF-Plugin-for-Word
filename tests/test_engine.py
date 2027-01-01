@@ -10,7 +10,8 @@ import tempfile
 import unittest
 import zipfile
 
-from PIL import Image
+from PIL import Image, ImageCms
+from pypdf.generic import ArrayObject, DecodedStreamObject, NameObject, NumberObject
 from pypdf import PdfReader, PdfWriter
 
 ENGINE = Path(__file__).resolve().parents[1] / "engine.py"
@@ -92,6 +93,36 @@ class EngineTests(unittest.TestCase):
         second = self.image.copy()
         second.putpixel((63, 85), (0, 0, 0))
         self.snapshot(self.image, second)
+        self.run_export()
+        self.assertEqual(self.output.read_bytes(), self.pdf.read_bytes())
+
+    def icc_pdf(self, channels=3):
+        profile = ImageCms.ImageCmsProfile(ImageCms.createProfile("sRGB")).tobytes()
+        writer = PdfWriter(clone_from=PdfReader(io.BytesIO(self.pdf.read_bytes())))
+        stream = next(iter(writer.pages[0]["/Resources"]["/XObject"].values())).get_object()
+        icc = DecodedStreamObject()
+        icc.set_data(profile)
+        icc[NameObject("/N")] = NumberObject(channels)
+        space = ArrayObject([NameObject("/ICCBased"), writer._add_object(icc)])
+        stream[NameObject("/ColorSpace")] = writer._add_object(space)
+        with self.pdf.open("wb") as fp:
+            writer.write(fp)
+        return profile
+
+    def test_quartz_indirect_rgb_profile(self):
+        profile = self.icc_pdf()
+        tagged = self.image.copy()
+        tagged.info["icc_profile"] = profile
+        self.snapshot(tagged)
+        self.run_export()
+        self.check_image()
+        page = PdfReader(io.BytesIO(self.output.read_bytes())).pages[0]
+        image = next(iter(page["/Resources"]["/XObject"].values())).get_object()
+        self.assertEqual(image["/ColorSpace"][1].get_object().get_data(), profile)
+
+    def test_inconsistent_profile_is_skipped(self):
+        self.icc_pdf(channels=4)
+        self.snapshot(self.image)
         self.run_export()
         self.assertEqual(self.output.read_bytes(), self.pdf.read_bytes())
 

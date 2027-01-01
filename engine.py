@@ -3,7 +3,7 @@ import os, base64, hashlib, io, json, sys, zipfile, zlib
 from collections import Counter
 from pathlib import Path
 import xml.etree.ElementTree as xml
-from PIL import Image, ImageStat, ImageChops
+from PIL import Image, ImageStat, ImageChops, ImageCms
 from pypdf import PdfReader, PdfWriter
 from pypdf.generic import NameObject as N, NumberObject as Num
 
@@ -44,10 +44,23 @@ def original_parts():
 def thumb(im):
     return im.resize((160,160),Image.Resampling.LANCZOS,reducing_gap=2.)
 
+def ordinary_srgb(raw):
+    if not raw:
+        return True
+    if len(raw) > 4 * 1024 * 1024:
+        return False
+    try:
+        profile = ImageCms.ImageCmsProfile(io.BytesIO(raw))
+        description = ImageCms.getProfileDescription(profile).lower().replace(' ', '')
+        return profile.profile.xcolor_space.strip() == 'RGB' and description.startswith('srgb')
+    except (OSError, ValueError, TypeError, ImageCms.PyCMSError):
+        return False
+
+
 def sample(original):
     with Image.open(io.BytesIO(original)) as im:
         require(im.width*im.height <= MAX_PIXELS, tr('Image exceeds the processing limit', '图片超过安全处理尺寸'))
-        require(im.mode in ('L','RGB','RGBA','P') and not im.info.get('icc_profile')
+        require(im.mode in ('L','RGB','RGBA','P') and ordinary_srgb(im.info.get('icc_profile'))
                 and getattr(im,'n_frames',1)==1, tr('Unsupported colour profile or multiple frames', '特殊颜色配置或多帧图片'))
         if im.mode in ('P','RGBA') or 'transparency' in im.info:
             rgba=im.convert('RGBA')
@@ -88,16 +101,43 @@ def objects(root):
         if '/Resources' in page:
             yield from walk(page['/Resources'],page_no)
 
+def pdf_rgb_space(obj):
+    """Accept Quartz ICC RGB streams without discarding their colour space."""
+    if '/ColorSpace' not in obj:
+        return False
+    space = obj['/ColorSpace']
+    if space == '/DeviceRGB':
+        return True
+    if not isinstance(space, (list, tuple)) or len(space) != 2 or space[0] != '/ICCBased':
+        return False
+    profile = space[1].get_object()
+    if not hasattr(profile, 'get_data') or profile.get('/N') != 3:
+        return False
+    if '/Range' in profile and list(profile['/Range']) != [0, 1, 0, 1, 0, 1]:
+        return False
+    raw = profile.get_data()
+    if not (128 <= len(raw) <= 4 * 1024 * 1024 and raw[16:20] == b'RGB ' and raw[36:40] == b'acsp'):
+        return False
+    try:
+        parsed = ImageCms.ImageCmsProfile(io.BytesIO(raw))
+        return parsed.profile.xcolor_space.strip() == 'RGB'
+    except (OSError, ValueError, TypeError, ImageCms.PyCMSError):
+        return False
+
+
 def rgb_from_pdf(obj):
     sw,sh=int(obj['/Width']),int(obj['/Height'])
-    if not (sw>0 and sh>0 and sw*sh<=MAX_PIXELS and obj.get('/ColorSpace')=='/DeviceRGB'
+    if not (sw>0 and sh>0 and sw*sh<=MAX_PIXELS and pdf_rgb_space(obj)
             and obj.get('/BitsPerComponent')==8
             and not any(k in obj for k in ('/SMask','/Mask','/ImageMask','/Decode','/Alternates'))):
         return None
-    if obj.get('/Filter')=='/DCTDecode':
+    encoding = obj.get('/Filter')
+    if isinstance(encoding, list) and len(encoding) == 1:
+        encoding = encoding[0]
+    if encoding == '/DCTDecode':
         img=Image.open(io.BytesIO(obj.get_data()))
         return img.convert('RGB') if img.size==(sw,sh) else None
-    if obj.get('/Filter')=='/FlateDecode':
+    if encoding == '/FlateDecode':
         data=obj.get_data()
         if len(data)==3*sw*sh:
             return Image.frombytes('RGB',(sw,sh),data)
