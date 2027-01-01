@@ -54,8 +54,16 @@ struct ExportJob {
         if name.hasPrefix("/") { source = URL(fileURLWithPath: name) }
         else if name.hasPrefix("file://") { source = URL(string: name) }
         else if name.contains(":") {
-            if let url = CFURLCreateWithFileSystemPath(nil, name as CFString, .cfurlhfsPathStyle, false) {
-                source = url as URL
+            // Some Word builds return a colon-separated path starting with the volume name.
+            let components = name.split(separator: ":", omittingEmptySubsequences: false)
+            let volumes = fm.mountedVolumeURLs(includingResourceValuesForKeys: [.volumeNameKey], options: []) ?? []
+            if let volume = volumes.first(where: {
+                let values = try? $0.resourceValues(forKeys: [.volumeNameKey])
+                return values?.volumeName == components.first.map(String.init)
+            }) {
+                source = components.dropFirst().reduce(volume) { url, item in
+                    url.appendingPathComponent(String(item).replacingOccurrences(of: "/", with: ":"))
+                }
             }
         }
         guard let url = source, url.isFileURL, url.pathExtension.lowercased() == "docx",
