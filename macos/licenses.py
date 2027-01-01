@@ -8,10 +8,21 @@ out = Path(sys.argv[1]) / "Licenses"
 out.mkdir()
 for package in ("pillow", "pypdf", "pyinstaller"):
     dist = distribution(package)
-    matches = [f for f in dist.files if f.name.lower() in ("license", "license.txt", "copying")]
+    matches = [f for f in dist.files if f.name.lower() in ("license", "license.txt", "copying", "copying.txt")]
     if not matches:
         raise RuntimeError("Missing licence for " + package)
     for i, item in enumerate(matches):
         (out / f"{package}-{i}.txt").write_bytes(item.locate().read_bytes())
-license_file = Path(sysconfig.get_path("stdlib")) / "LICENSE.txt"
-(out / "Python.txt").write_bytes(license_file.read_bytes())
+locations = (Path(sysconfig.get_path("stdlib")), Path(sys.base_prefix), Path(sys.base_prefix) / "Resources")
+for root in locations:
+    file = root / "LICENSE.txt"
+    if file.is_file():
+        (out / "Python.txt").write_bytes(file.read_bytes())
+        break
+else:
+    # Framework layouts can carry the PSF text in the interpreter's license object.
+    import builtins
+    license_text = getattr(builtins.license, "_Printer__data", "")
+    if len(license_text) < 500:
+        raise RuntimeError("Python licence not found in this runtime")
+    (out / "Python.txt").write_text(license_text, encoding="utf-8")

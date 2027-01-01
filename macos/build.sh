@@ -21,13 +21,13 @@ swiftc -swift-version 5 -target "$arch-apple-macos13.0" -parse-as-library -O \
   macos/ExportJob.swift macos/FullResApp.swift -o "$app/Contents/MacOS/FullResPDF"
 swift macos/Icon.swift "$work"
 iconutil -c icns -o "$res/FullRes.icns" "$work/FullRes.iconset"
+python macos/licenses.py "$res"
 python tests/test_engine.py
 python -m PyInstaller --noconfirm --clean --onedir --name FullResEngine \
   --workpath "$work/build" --specpath "$work" --distpath "$work/package" \
   --exclude-module tkinter --exclude-module unittest --exclude-module numpy \
   --exclude-module IPython --exclude-module pytest "$PWD/engine.py"
 ditto "$work/package/FullResEngine" "$res/worker"
-python macos/licenses.py "$res"
 codesign --force --sign - --timestamp=none "$app"
 codesign --verify --deep --strict --verbose=2 "$app"
 swiftc -swift-version 5 -parse-as-library macos/ExportJob.swift macos/Smoke.swift -o "$work/smoke"

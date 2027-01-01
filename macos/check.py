@@ -23,7 +23,8 @@ with tempfile.TemporaryDirectory(prefix="FullRes QA ") as temp:
         page = PdfReader(root / file).pages[0]
         stream = next(iter(page["/Resources"]["/XObject"].values())).get_object()
         print("Quartz:", file, stream.get("/ColorSpace"), stream.get("/Filter"),
-              stream.get("/Width"), stream.get("/Height"), flush=True)
+              stream.get("/Width"), stream.get("/Height"), stream.get("/DecodeParms"), flush=True)
+        print("Quartz image dictionary", str(stream)[:260], "resources", str(page["/Resources"].get("/ColorSpace"))[:160], flush=True)
         assert page["/Annots"][0].get_object()["/A"]["/URI"] == "https://example.org/"
     assert (stream["/Width"], stream["/Height"]) == image.size
     assert stream.get_data() == image.tobytes()
