@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleExecutable</key><string>FullResPDF</string>
+  <key>CFBundleIdentifier</key><string>io.github.perfactiona.FullResPDF</string>
+  <key>CFBundleDisplayName</key><string>FullRes PDF Plugin for Word</string>
+  <key>CFBundleName</key><string>FullRes PDF</string>
+  <key>CFBundleShortVersionString</key><string>1.2.0</string>
+  <key>CFBundleVersion</key><string>1201</string>
+  <key>CFBundlePackageType</key><string>APPL</string>
+  <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
+  <key>CFBundleIconFile</key><string>FullRes.icns</string>
+  <key>CFBundleDevelopmentRegion</key><string>en</string>
+  <key>LSMinimumSystemVersion</key><string>13.0</string>
+  <key>NSHighResolutionCapable</key><true/>
+  <key>NSAppleEventsUsageDescription</key>
+  <string>FullRes PDF asks Microsoft Word to export the active saved document as a temporary PDF on this Mac.</string>
+  <key>NSServices</key>
+  <array>
+    <dict>
+      <key>NSMenuItem</key><dict><key>default</key><string>Export FullRes PDF</string></dict>
+      <key>NSMessage</key><string>exportFromWord</string>
+      <key>NSPortName</key><string>FullRes PDF</string>
+      <key>NSRequiredContext</key>
+      <dict><key>NSApplicationIdentifier</key><string>com.microsoft.Word</string></dict>
+      <key>NSSendTypes</key><array/>
+      <key>NSReturnTypes</key><array/>
+    </dict>
+  </array>
+</dict>
+</plist>
