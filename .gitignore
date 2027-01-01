@@ -1,0 +1,37 @@
+# Build tools, archives and packaged runtime
+/tools/
+/upstream/
+/runtime/
+/ProductCode.cs
+/Setup.wxs
+*.wixobj
+*.wixpdb
+*.msi
+*.exe
+*.dll
+*.cab
+*.zip
+*.whl
+*.nupkg
+*.pdb
+*.py[cod]
+__pycache__/
+.venv/
+.vs/
+.vscode/
+*.log
+*.user
+*.part
+.env
+.env.*
+
+# Local Word inputs and export artifacts
+*.doc*
+*.dot*
+~$*
+*.pdf
+active.xml
+result.json
+*.png
+!docs/ribbon-en.png
+!docs/ribbon-zh-CN.png
