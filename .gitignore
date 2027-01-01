@@ -35,3 +35,7 @@ result.json
 *.png
 !docs/ribbon-en.png
 !docs/ribbon-zh-CN.png
+
+# macOS build output
+/dist-macos/
+.DS_Store

@@ -1,6 +1,8 @@
 # FullRes PDF Plugin for Word
 
-This is the source of the per-user Windows x64 Word COM add-in. The installed offline package needs desktop Word and .NET Framework 4.8 on the target PC. The MSI is built for the current Windows account.
+For the Mac app and Word service, see [Build on macOS](macos/README.md#build-from-source). The instructions below cover the per-user Windows x64 Word COM add-in. The installed offline package needs desktop Word and .NET Framework 4.8 on the target PC. The MSI is built for the current Windows account.
+
+To reproduce the original Windows release, check out tag `v1.1.0` before building. The macOS preview extends the shared image processor. The released Windows MSI remains unchanged.
 
 ## Build
 

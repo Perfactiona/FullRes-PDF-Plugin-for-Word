@@ -6,9 +6,13 @@
 
 **[下载 Windows x64 安装包](https://github.com/Perfactiona/FullRes-PDF-Plugin-for-Word/releases/latest/download/FullResPDF-Plugin-for-Word-x64.msi)** · [版本说明与校验值](https://github.com/Perfactiona/FullRes-PDF-Plugin-for-Word/releases/latest)
 
+**[Mac 预览版 · Apple 芯片与 Intel](https://github.com/Perfactiona/FullRes-PDF-Plugin-for-Word/releases/tag/v1.2.0-mac.1)** · [Mac 安装与使用说明](macos/README.md#mac-版原图-pdf-插件)
+
+Windows 版在 Word 功能区增加选项卡。Mac 版通过 **Word → 服务** 菜单调用，也可以直接选择 DOCX 和对应的 PDF 进行处理。下文介绍 Windows 版。
+
 ![中文功能区，包含导出 PDF、另存为、English、使用说明和卸载插件](docs/ribbon-zh-CN.png)
 
-## 安装与语言切换
+## Windows 安装与语言切换
 
 1. 保存工作并关闭所有 Word 窗口。
 2. 运行 `FullResPDF-Plugin-for-Word-x64.msi`，为当前 Windows 用户安装。安装包尚未数字签名，发布页提供 SHA-256 校验值。
@@ -41,5 +45,9 @@
 插件使用本地临时文件进行处理，不改动源文档，也不会上传文档。若将 PDF 存入同步文件夹，原有的同步规则仍然有效。
 
 若找不到插件，请重启 Word，并在 **文件 → 选项 → 加载项 → 管理 COM 加载项** 中查找。也可以在 Windows 设置的 **已安装的应用** 中卸载 **FullRes PDF Plugin for Word**。
+
+## 验证下载文件
+
+Windows 原始安装包保持不变。[GitHub 工作流](https://github.com/Perfactiona/FullRes-PDF-Plugin-for-Word/actions/runs/53188482927)已对安装包校验结果签名。Mac 版提供对应的构建证明。可用 [GitHub CLI 验证命令](README.md#verify-a-download) 检查下载的文件。验证文件来源和完整性不会改变 Windows 的发布者信任状态或 Apple 的公证状态。
 
 [从源码构建并验证安装包](BUILD.md)

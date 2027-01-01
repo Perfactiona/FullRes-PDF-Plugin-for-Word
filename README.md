@@ -2,13 +2,17 @@
 
 **English** · [简体中文](README.zh-CN.md)
 
-Export a PDF from Microsoft Word while keeping the original resolution of matching embedded images. Word lays out the pages, so text, equations and vector drawings use Word’s own PDF rendering. The plugin runs locally on Windows.
+Export a PDF from Microsoft Word while keeping the original resolution of matching embedded images. Word lays out the pages, so text, equations and vector drawings use Word’s own PDF rendering. Processing runs locally on your computer.
 
 **[Download the Windows x64 installer](https://github.com/Perfactiona/FullRes-PDF-Plugin-for-Word/releases/latest/download/FullResPDF-Plugin-for-Word-x64.msi)** · [Release notes and checksums](https://github.com/Perfactiona/FullRes-PDF-Plugin-for-Word/releases/latest)
 
+**[macOS preview · Apple silicon and Intel](https://github.com/Perfactiona/FullRes-PDF-Plugin-for-Word/releases/tag/v1.2.0-mac.1)** · [Mac installation and usage](macos/README.md)
+
+Windows provides the **FullRes PDF** ribbon tab. The Mac app integrates through the **Word → Services** menu and can also process an existing DOCX and PDF pair. The instructions below cover the Windows plugin.
+
 ![English ribbon with Export PDF, Save As, the language switch, User guide and Uninstall add-in](docs/ribbon-en.png)
 
-## Install
+## Install on Windows
 
 1. Save your work and close all Word windows.
 2. Run `FullResPDF-Plugin-for-Word-x64.msi` for your Windows account. The installer is unsigned. The release includes a SHA-256 checksum.
@@ -41,5 +45,16 @@ The plugin takes the PDF created by Word without revision marks and compares its
 Document processing is local. The plugin uses temporary files during export and leaves the Word document unchanged. If you choose a synced folder, your usual sync settings still apply.
 
 If the tab is missing, restart Word and check **File → Options → Add-ins → Manage COM Add-ins**. You can also uninstall **FullRes PDF Plugin for Word** from **Installed apps** in Windows Settings.
+
+## Verify a download
+
+The original Windows MSI is unchanged. An independent [GitHub Actions signature](https://github.com/Perfactiona/FullRes-PDF-Plugin-for-Word/actions/runs/53188482927) covers the check against the release digest. Each Mac package has a build attestation. GitHub CLI can verify them using the downloaded file.
+
+```sh
+gh attestation verify FullResPDF-Plugin-for-Word-x64.msi --repo Perfactiona/FullRes-PDF-Plugin-for-Word --predicate-type https://github.com/Perfactiona/FullRes-PDF-Plugin-for-Word/release-verification/v1
+gh attestation verify FullResPDF-Plugin-for-Word-macOS-arm64.zip --repo Perfactiona/FullRes-PDF-Plugin-for-Word
+```
+
+For Intel Macs, use the filename ending in `x86_64.zip`. These checks verify the release files independently of Windows publisher trust and Apple notarization.
 
 [Build from source and run the release checks](BUILD.md)
